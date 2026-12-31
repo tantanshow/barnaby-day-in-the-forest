@@ -1,0 +1,24 @@
+{
+  "name": "barnaby-day-in-the-forest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Barnaby's Day in the Forest: a clock-learning storybook for children ages 4-6.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node tests/verify_repo.mjs"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}
