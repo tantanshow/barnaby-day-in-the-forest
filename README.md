@@ -31,7 +31,15 @@ If some Level 5 activities are finished and others are not, the end page says ho
 
 ## Daily progress
 
-Stars for the day are saved in the browser. They reset at local midnight, when the date on the device changes. Progress stays on the device. Nothing is sent to a server.
+Stars for the day are saved in the browser. They reset at local midnight, when the date on the device changes. Progress stays on the device.
+
+## Privacy
+
+This site counts anonymous page views and level plays with GoatCounter (no cookies, no personal data). Progress stays in your browser.
+
+Analytics is only sent from the published site at tantanshow.github.io. The site records one page view per page load and when each level starts and finishes. It does not send query strings, referring pages, or a visitor identifier, and it loads no third-party scripts. If analytics is blocked or the device is offline, the game still works.
+
+A level start is recorded when a player starts or replays a level. A completion is recorded once when the player presses the button on the last practice page to open the end page. Questions can be skipped in Levels 1–4, as in the game itself. Level 5 is recorded as complete only when all four activities have been finished, including activities finished across sessions on the same day. Resuming Level 5 and viewing saved progress do not send start or completion events. Replays are counted as separate level events.
 
 ## For developers
 

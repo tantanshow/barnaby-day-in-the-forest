@@ -8,6 +8,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "./web-kit";
+import { trackLevel } from "./analytics";
 
 type Screen = "cover" | "intro" | "practice" | "end";
 type LevelId = 1 | 2 | 3 | 4 | 5;
@@ -759,6 +760,7 @@ export default function ForestTimeBook() {
   const [demoDone, setDemoDone] = useState<boolean>(false);
   const demoRef = useRef<{ frame: number | null; minute: number; lastTap: number }>({ frame: null, minute: 0, lastTap: 0 });
   const navLockUntilRef = useRef<number>(0);
+  const analyticsRun = useRef<{ level: LevelId; completed: boolean; activities: Set<number> } | null>(null);
   const allowNav = useCallback((): boolean => {
     const now = Date.now();
     if (now < navLockUntilRef.current) return false;
@@ -910,6 +912,8 @@ export default function ForestTimeBook() {
 
   const startLevel = (lvl: LevelId) => {
     if (!allowNav()) return;
+    analyticsRun.current = { level: lvl, completed: false, activities: new Set() };
+    trackLevel("start", lvl);
     resetTransient();
     setRunCompleted([]);
     rememberLevel(lvl);
@@ -966,6 +970,12 @@ export default function ForestTimeBook() {
   // Continue Level 5 at the first activity not finished today, keeping today's stamps.
   const resumeLevel5 = (idx: number) => {
     if (!allowNav()) return;
+    // Resuming is not a new start. Carry over today's finished activities, as the game does.
+    analyticsRun.current = {
+      level: 5,
+      completed: false,
+      activities: new Set(TIMER_PAGES.map((tp, i) => progress.l5.includes(tp.id) ? i : -1).filter((i) => i >= 0)),
+    };
     resetTransient();
     rememberLevel(5);
     const order = TIMER_PAGES.slice();
@@ -978,11 +988,19 @@ export default function ForestTimeBook() {
     setScreen("practice");
   };
 
-  const openEnd = (lvl: LevelId) => {
+  const openEnd = (lvl: LevelId, finished = false) => {
     if (!allowNav()) return;
     resetTransient();
     setLevel(lvl);
     setScreen("end");
+    // Viewing saved progress from the cover is not a completion.
+    const a = analyticsRun.current;
+    if (finished && a && a.level === lvl && !a.completed) {
+      if (lvl !== 5 || a.activities.size === TIMER_PAGES.length) {
+        a.completed = true;
+        trackLevel("complete", lvl);
+      }
+    }
   };
 
   const playDemo = (kind: "hour" | "minute" | "both") => {
@@ -1057,6 +1075,8 @@ export default function ForestTimeBook() {
         if (prev <= 1) {
           stopTimer();
           markComplete(5, tp.id, pageIdx);
+          const a = analyticsRun.current;
+          if (a && a.level === 5 && !a.completed) a.activities.add(pageIdx);
           if (chimeOnRef.current) playChime();
           return 0;
         }
@@ -1703,7 +1723,7 @@ export default function ForestTimeBook() {
         ? <div aria-hidden="true" style={{ minWidth: 48 }} />
         : <button type="button" data-testid="prev-page-btn" onClick={() => goToPage(pageIdx - 1)} style={{ ...secondaryBtn, backgroundColor: "transparent", color: C.softInk }}>← Back</button>}
       <button type="button" data-testid="next-page-btn"
-        onClick={() => { if (isLastPage) openEnd(level); else goToPage(pageIdx + 1); }}
+        onClick={() => { if (isLastPage) openEnd(level, true); else goToPage(pageIdx + 1); }}
         style={isCurrentDone || (level === 5 && isLastPage)
           ? { ...primaryBtn, backgroundColor: C.ochreFill, color: C.ochreText }
           : { ...secondaryBtn, backgroundColor: "transparent", color: C.softInk, border: "1.5px solid " + C.border }}>
