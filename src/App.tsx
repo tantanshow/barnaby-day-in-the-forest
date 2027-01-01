@@ -1248,6 +1248,15 @@ export default function ForestTimeBook() {
     justifyContent: "space-between", gap: 10, backgroundColor: C.cardBg,
   };
 
+  // Short tablet timer pages stack the illustration above the timer, and the book
+  // grows with its content so the page can scroll instead of covering the footer.
+  const stackedTimerSpread = (left: ReactNode, right: ReactNode) => (
+    <div style={{ display: "flex", flexDirection: "column", position: "relative" }}>
+      <div data-testid="story-panel" style={{ ...leftStyle, alignItems: "center" }}>{left}</div>
+      <div data-testid="main-panel" style={rightStyle}>{right}</div>
+    </div>
+  );
+
   // Tablet timer pages keep the two columns, but the illustration column is wider
   // and its frame is 4:3, so the picture is shown at a readable size.
   const tabletTimerSpread = (left: ReactNode, right: ReactNode) => (
@@ -1709,10 +1718,14 @@ export default function ForestTimeBook() {
     const tp = timerOrder[pageIdx] ?? timerOrder[0];
     const totalSec = tp.minutes * 60;
     const elapsedFrac = Math.min(1, Math.max(0, (totalSec - remainingSec) / totalSec));
-  // Tablet widths (768-1279) keep the two columns, with a wider 4:3 illustration.
-  const tabletTimer = viewportW >= 768 && viewportW < 1280;
-  // Tablet mist stays light enough that the illustration is at least 75% visible (0.92 * 0.27 = 0.248).
-  const mistOpacity = Math.max(0, (tabletTimer ? 0.27 : 0.78) * (1 - elapsedFrac));
+  // Tablet widths (768-1279) keep the two columns, with a wider 4:3 illustration,
+  // but only when the screen is at least 768px tall, so 1024x768 and 768x1024 stay split.
+  // Shorter tablet screens use the stacked layout and can scroll.
+  const tabletWidth = viewportW >= 768 && viewportW < 1280;
+  const tabletTimer = tabletWidth && viewportH >= 768;
+  const shortTabletTimer = tabletWidth && viewportH < 768;
+  // The mist uses the same 0.78 layer on every screen size.
+  const mistOpacity = Math.max(0, 0.78 * (1 - elapsedFrac));
     const ringR = 44;
     const ringCirc = 2 * Math.PI * ringR;
     const timerDone = remainingSec === 0 || isCurrentDone;
@@ -1726,12 +1739,12 @@ export default function ForestTimeBook() {
       <div {...rootProps}>
         {styles}
         <main style={{ display: "contents" }}>
-        <div style={bookShellStyle} data-testid="practice-l5" data-level={5} data-timer-id={tp.id}>
+        <div style={shortTabletTimer ? { ...bookShellStyle, height: "auto", overflow: "visible" } : bookShellStyle} data-testid="practice-l5" data-level={5} data-timer-id={tp.id}>
           {topBar}
-          {(tabletTimer ? tabletTimerSpread : spread)(
+          {(tabletTimer ? tabletTimerSpread : shortTabletTimer ? stackedTimerSpread : spread)(
             <>
               <div data-testid="mist-reveal-frame" style={{ ...artFrameStyle, position: "relative", ...(tabletTimer ? { width: "100%" } : {}) }}>
-                <Image src={tp.art} alt={tp.alt} ratio="1152/864" fit="cover" height={tabletTimer ? undefined : isDesktop ? Math.min(460, Math.floor(contentH * 0.65)) : compactDone ? (shortPhone ? 88 : 140) : shortPhone ? 120 : 200} />
+                <Image src={tp.art} alt={tp.alt} ratio="1152/864" fit="cover" height={tabletTimer ? undefined : shortTabletTimer ? 180 : isDesktop ? Math.min(460, Math.floor(contentH * 0.65)) : compactDone ? (shortPhone ? 88 : 140) : shortPhone ? 120 : 200} />
                 <div data-testid="mist-overlay" data-elapsed={elapsedFrac.toFixed(3)} style={{
                   position: "absolute", inset: 0,
                   background: "radial-gradient(circle at 50% 45%, rgba(246,241,229,0.88) 0%, rgba(214,224,210,0.92) 60%, rgba(30,58,52,0.55) 100%)",
