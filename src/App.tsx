@@ -58,7 +58,7 @@ const SCENES: Scene[] = [
     stamp: "Morning",
     period: "Morning",
     art: "images/morning.webp",
-    alt: "Barnaby the brown bear brushing his teeth with a twig by a sunny forest creek while Pip sings on his head and the tall-eyed frog blows bubbles",
+    alt: "Barnaby brushing his teeth with a twig beside a small creek in the morning, while the green frog blows soap bubbles and Pip the blue bird perches on a nearby curved twig",
     icon: "sun",
     l1Hours: [7, 8],
     story: "Barnaby brushes his teeth by the creek.",
@@ -68,7 +68,7 @@ const SCENES: Scene[] = [
     stamp: "Noon",
     period: "Midday",
     art: "images/midday.webp",
-    alt: "Barnaby sharing a woven picnic basket of berries and fish with a fuzzy wild boar and polka-dot ant in bright noon sunlight",
+    alt: "Barnaby and his fuzzy wild boar friend sharing a picnic lunch of berries and fish on a mossy log, with a small ant in a red polka-dot dress holding a berry in front",
     icon: "noon",
     l1Hours: [12, 1],
     story: "It is lunchtime on the mossy log.",
@@ -78,7 +78,7 @@ const SCENES: Scene[] = [
     stamp: "Afternoon",
     period: "Afternoon",
     art: "images/afternoon.webp",
-    alt: "Barnaby playing with the green frog and polka-dot ant stacking pinecones beside a yellow wooden duck toy in golden afternoon light",
+    alt: "Barnaby stacking pinecones with the green frog, while a small ant in a red polka-dot dress stands beside them next to a yellow wooden duck toy on wheels",
     icon: "afternoon",
     l1Hours: [2, 3, 4],
     story: "Barnaby and his friends stack pinecones.",
@@ -88,7 +88,7 @@ const SCENES: Scene[] = [
     stamp: "Evening",
     period: "Evening",
     art: "images/evening.webp",
-    alt: "Barnaby holding a glowing lantern while tidying pinecones and the yellow duck into a woven basket at sunset as an owl wakes up",
+    alt: "Barnaby holding a glowing lantern and putting a pinecone into a woven basket with the yellow wooden duck, while a sleepy owl wakes up on a small tree stump",
     icon: "sunset",
     l1Hours: [5, 6],
     story: "Barnaby tidies the toys with his lantern.",
@@ -98,7 +98,7 @@ const SCENES: Scene[] = [
     stamp: "Bedtime",
     period: "Bedtime",
     art: "images/bedtime.webp",
-    alt: "Barnaby tucked under a patchwork quilt in a tree hollow reading a glowing picture book with fireflies floating in the night forest",
+    alt: "Barnaby reading a picture book under a patchwork quilt inside the rounded hollow of a single tree, with the green frog sitting on a root, Pip the blue bird asleep on a branch, and stars and fireflies nearby",
     icon: "moon",
     l1Hours: [7, 8],
     story: "Barnaby reads a cozy bedtime story.",
@@ -114,7 +114,7 @@ const TIMER_PAGES: TimerPage[] = [
     story: "Press Start and watch the forest mist clear for 1 minute.",
     doneStory: "You watched the forest mist clear for 1 minute.",
     art: "images/cover.webp",
-    alt: "Barnaby and his woodland friends waiting peacefully in the glowing pine forest",
+    alt: "Barnaby the brown bear sitting beside a mossy tree stump with a round blue door, while the green frog sits on the stump and Pip the blue bird perches on a spotted mushroom",
   },
   {
     id: "t2",
@@ -125,7 +125,7 @@ const TIMER_PAGES: TimerPage[] = [
     grownUp: "Grown-up sings",
     doneStory: "You brushed your teeth with Barnaby for 2 minutes.",
     art: "images/morning.webp",
-    alt: "Barnaby brushing his teeth by the creek with bubbles",
+    alt: "Barnaby brushing his teeth with a twig beside a small creek in the morning, while the green frog blows soap bubbles and Pip the blue bird perches on a nearby curved twig",
   },
   {
     id: "t5",
@@ -135,7 +135,7 @@ const TIMER_PAGES: TimerPage[] = [
     story: "Press Start, then tidy the pinecones and toys in 5 minutes.",
     doneStory: "You tidied the pinecones and toys for 5 minutes.",
     art: "images/evening.webp",
-    alt: "Barnaby tidying pinecones and wooden duck with a glowing lantern",
+    alt: "Barnaby holding a glowing lantern and putting a pinecone into a woven basket with the yellow wooden duck, while a sleepy owl wakes up on a small tree stump",
   },
   {
     id: "t15",
@@ -146,7 +146,7 @@ const TIMER_PAGES: TimerPage[] = [
     grownUp: "Grown-up reads",
     doneStory: "You listened to a cozy bedtime story for 15 minutes.",
     art: "images/bedtime.webp",
-    alt: "Barnaby reading a glowing bedtime picture book under a patchwork quilt",
+    alt: "Barnaby reading a picture book under a patchwork quilt inside the rounded hollow of a single tree, with the green frog sitting on a root, Pip the blue bird asleep on a branch, and stars and fireflies nearby",
   },
 ];
 
@@ -1311,7 +1311,7 @@ export default function ForestTimeBook() {
                 </button>
               )}
               <div data-testid="story-art" data-cover-art="full" style={{ ...artFrameStyle, ...(isDesktop ? { width: viewportW < 1000 ? "100%" : "86%", margin: "0 auto" } : shortPhone ? { width: "58%", margin: "0 auto" } : { width: "72%", margin: "0 auto" } ) }}>
-                <Image src="images/cover.webp" alt="Barnaby the brown bear sitting in a glowing pine forest with Pip the bird on his head and woodland friends" ratio="1152/864" fit="contain" />
+                <Image src="images/cover.webp" alt="Barnaby the brown bear sitting beside a mossy tree stump with a round blue door, while the green frog sits on the stump and Pip the blue bird perches on a spotted mushroom" ratio="1152/864" fit="contain" />
               </div>
               <div style={{ textAlign: "center", padding: "2px 4px" }}>
                 <h1 style={{ ...headingStyle, fontSize: isDesktop ? (viewportW >= 1200 ? 36 : 29) : 25 }}>Barnaby&apos;s Day in the Forest</h1>
@@ -1607,7 +1607,7 @@ export default function ForestTimeBook() {
           <div style={spreadGridStyle}>
             <div data-testid="story-panel" style={{ ...leftStyle, padding: isDesktop ? "24px 24px" : "14px 14px 10px" }}>
               <div data-testid="story-art" style={artFrameStyle}>
-                <Image src="images/bedtime.webp" alt="Barnaby reading a glowing bedtime story surrounded by golden fireflies" ratio="1152/864" fit="cover" height={isDesktop ? artH : viewportH >= 800 ? undefined : 160} />
+                <Image src="images/bedtime.webp" alt="Barnaby reading a picture book under a patchwork quilt inside the rounded hollow of a single tree, with the green frog sitting on a root, Pip the blue bird asleep on a branch, and stars and fireflies nearby" ratio="1152/864" fit="cover" height={isDesktop ? artH : viewportH >= 800 ? undefined : 160} />
               </div>
               <div style={{ textAlign: "center" }}>
                 <h1 style={headingStyle}>{endHeading}</h1>
