@@ -1098,19 +1098,18 @@ export default function ForestTimeBook() {
 
   const bookW = isDesktop ? Math.min(viewportW - 40, 1800) : Math.min(viewportW - 24, 440);
   const bookH = Math.max(0, viewportH - 32);
-  const leftRatio = viewportW >= 1200 ? 0.35 : viewportW >= 1000 ? 0.32 : 0.34;
+  const leftRatio = viewportW >= 1200 ? 0.35 : viewportW >= 1000 ? 0.32 : viewportH > viewportW ? 0.40 : 0.34;
   const rightW = bookW * (1 - leftRatio);
   const contentH = bookH - 126;
   const mobileW = Math.min(bookW - 30, 370);
-  const mobileArtH = viewportH >= 800 ? 112 : 88;
 
   // Circle diameter is 206/218 of the cropped SVG.
-  const laptopClock = Math.floor(Math.min(
+  const laptopClock = Math.max(48, Math.floor(Math.min(
     460,
     contentH - 48,
     rightW - (viewportW >= 1200 ? 300 : 252) - 64
-  ));
-  const sideClock = Math.floor(Math.min(540, rightW - 56, contentH - 260));
+  )));
+  const sideClock = Math.max(48, Math.floor(Math.min(540, rightW - 56, contentH - 260)));
   const practiceClock = sideBySide
     ? laptopClock
     : isDesktop
@@ -1158,11 +1157,22 @@ export default function ForestTimeBook() {
     }} />
   ) : null;
   const artFrameStyle: CSSProperties = {
-    borderRadius: 14, overflow: "hidden", border: "1px solid " + C.border,
-    backgroundColor: C.pageBg, boxShadow: "inset 0 0 0 2px " + C.cardBg,
+    display: "flex", justifyContent: "center", alignItems: "center",
+    margin: "0 auto", flexShrink: 0, maxWidth: "100%",
+    borderRadius: 0, overflow: "visible", border: "none",
+    background: "transparent", backgroundColor: "transparent", boxShadow: "none",
   };
+  const spotSrc = (src: string) => src.replace(/\.webp$/, "-spot.webp");
+  const spotWidth = (height: number, width: number) => Math.floor(Math.max(0, Math.min(width, height)));
+  // Short desktop-width screens keep their columns, but the book grows with the
+  // content so the page can scroll and the footer stays below the illustration.
+  const shortDesktop = isDesktop && viewportH < 768;
+  const scrollBookStyle: CSSProperties = shortDesktop
+    ? { ...bookShellStyle, height: "auto", minHeight: bookH, overflow: "visible" }
+    : bookShellStyle;
+  const spotPanelWidth = bookW * leftRatio - (viewportW < 1000 ? 16 : 32);
   const leftStyle: CSSProperties = {
-    padding: isDesktop ? "22px 24px" : "10px 14px 6px",
+    padding: isDesktop ? (viewportW < 1000 ? "22px 8px" : "22px 16px") : "8px 12px 4px",
     display: "flex", flexDirection: "column", justifyContent: "center",
     gap: isDesktop ? 18 : 8, minWidth: 0, boxSizing: "border-box",
   };
@@ -1171,9 +1181,14 @@ export default function ForestTimeBook() {
     display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
     gap: isDesktop ? 16 : 10, minWidth: 0, boxSizing: "border-box",
   };
-  const artH = isDesktop
-    ? Math.floor(Math.min(340, Math.max(180, bookW * leftRatio - 70), bookH * 0.4))
-    : mobileArtH;
+  const artW = isDesktop
+    ? spotWidth(Math.max(160, contentH - (viewportW < 1000 ? 230 : 190)), Math.min(spotPanelWidth, 560))
+    : spotWidth(shortPhone
+      ? ((screen === "practice" && (level === 2 || level === 4)) || (screen === "intro" && level === 3) ? 80 : 96)
+      : screen === "practice" && (level === 2 || level === 3) && viewportH >= 800
+        ? (level === 2 ? 130 : 138)
+      : screen === "practice" && level === 2 ? 100
+      : viewportH >= 800 ? 150 : 110, bookW - 24);
   const secondaryBtn: CSSProperties = {
     display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7,
     minHeight: 48, minWidth: 48, padding: "6px 14px", borderRadius: 12,
@@ -1285,34 +1300,17 @@ export default function ForestTimeBook() {
     </div>
   );
 
-  const storyPanel = (src: string, alt: string, kicker: string, text: string, story = false) => {
-    if (!isDesktop) {
-      // Show the complete illustration beside the read-aloud text on phones.
-      const h = viewportH >= 800 ? 138 : 96;
-      return (
-        <div style={{ display: "flex", alignItems: "center", gap: 10, width: "100%" }}>
-          <div data-testid="story-art" style={{ ...artFrameStyle, flexShrink: 0, borderRadius: 10 }}>
-            <Image src={src} alt={alt} ratio="1152/864" fit="contain" width={Math.round(h * 4 / 3)} height={h} />
-          </div>
-          <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
-            {!story && <div style={{ fontSize: 12, fontWeight: 800, color: C.ochre, letterSpacing: 0, marginBottom: 6, lineHeight: 1.3 }}>{kicker.replace(" / ", "\u00a0/\u00a0")}</div>}
-            <h1 data-testid={story ? "story-line" : "lesson-title"} style={{ ...headingStyle, textAlign: "left", fontSize: 17, lineHeight: 1.3 }}>{text}</h1>
-          </div>
-        </div>
-      );
-    }
-    return (
-    <>
-      <div data-testid="story-art" style={artFrameStyle}>
-        <Image src={src} alt={alt} ratio="1152/864" fit="cover" height={artH} />
+  const storyPanel = (src: string, alt: string, kicker: string, text: string, story = false) => (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: isDesktop ? 8 : 2, width: "100%" }}>
+      <div data-testid="story-art" style={{ ...artFrameStyle, width: artW }}>
+        <Image src={spotSrc(src)} alt={alt} ratio="1/1" fit="contain" width="100%" height={artW} />
       </div>
-      <div style={{ textAlign: "center", padding: "0 4px" }}>
-        {!story && <div style={{ fontSize: isDesktop ? 15 : 12, fontWeight: 800, color: C.ochre, letterSpacing: "0.06em", marginBottom: 4 }}>{kicker}</div>}
-        <h1 data-testid={story ? "story-line" : "lesson-title"} style={{ ...headingStyle, fontSize: story && !isDesktop ? 17 : headingStyle.fontSize }}>{text}</h1>
+      <div style={{ width: "100%", textAlign: "center", padding: "0 4px" }}>
+        {!story && <div style={{ fontSize: isDesktop ? 15 : 12, fontWeight: 800, color: C.ochre, letterSpacing: isDesktop ? "0.06em" : 0, marginBottom: isDesktop ? 4 : 2, lineHeight: 1.3 }}>{isDesktop ? kicker : kicker.replace(" / ", "\u00a0/\u00a0")}</div>}
+        <h1 data-testid={story ? "story-line" : "lesson-title"} style={{ ...headingStyle, textAlign: "center", fontSize: isDesktop ? headingStyle.fontSize : shortPhone ? 16 : 17, lineHeight: isDesktop ? headingStyle.lineHeight : 1.25 }}>{text}</h1>
       </div>
-    </>
-    );
-  };
+    </div>
+  );
 
   const levels: { id: LevelId; title: string; desc: string; accent: string; fill: string }[] = [
     { id: 1, title: "Level 1 · Hour Hand", desc: "Find the hour", accent: C.red, fill: C.redFill },
@@ -1327,7 +1325,7 @@ export default function ForestTimeBook() {
       <div {...rootProps}>
         {styles}
         <main style={{ display: "contents" }}>
-        <div style={bookShellStyle} data-testid="cover-screen">
+        <div style={scrollBookStyle} data-testid="cover-screen">
           {spineOverlay}
           <div style={spreadGridStyle}>
             <div style={{ ...leftStyle, position: "relative", padding: isDesktop ? "24px 14px" : shortPhone ? "6px 14px 4px" : "12px 14px 8px", gap: isDesktop ? 20 : shortPhone ? 4 : 8 }}>
@@ -1344,8 +1342,8 @@ export default function ForestTimeBook() {
                   <span>★</span><span>{totalStamps}</span>
                 </button>
               )}
-              <div data-testid="story-art" data-cover-art="full" style={{ ...artFrameStyle, ...(isDesktop ? { width: viewportW < 1000 ? "100%" : "86%", margin: "0 auto" } : shortPhone ? { width: "58%", margin: "0 auto" } : { width: "72%", margin: "0 auto" } ) }}>
-                <Image src="images/cover.webp" alt="Barnaby the brown bear sitting beside a mossy tree stump with a round blue door, while the green frog sits on the stump and Pip the blue bird perches on a spotted mushroom" ratio="1152/864" fit="contain" />
+              <div data-testid="story-art" data-cover-art="full" style={{ ...artFrameStyle, width: spotWidth(isDesktop ? bookH - 250 : shortPhone ? 130 : 184, isDesktop ? bookW * leftRatio - 28 : bookW - 28) }}>
+                <Image src="images/cover-spot.webp" alt="Barnaby the brown bear sitting beside a mossy tree stump with a round blue door, while the green frog sits on the stump and Pip the blue bird perches on a spotted mushroom" ratio="1/1" fit="contain" />
               </div>
               <div style={{ textAlign: "center", padding: "2px 4px" }}>
                 <h1 style={{ ...headingStyle, fontSize: isDesktop ? (viewportW >= 1200 ? 36 : 29) : 25 }}>Barnaby&apos;s Day in the Forest</h1>
@@ -1456,13 +1454,13 @@ export default function ForestTimeBook() {
     let content: ReactNode = null;
     let art = "images/morning.webp";
 
-    const introClockSize = sideBySide
+    const introClockSize = Math.max(48, sideBySide
       ? laptopClock
       : isDesktop
         ? Math.min(500, Math.floor(rightW - 56), contentH - (level === 4 && introIdx === 2 ? 280 : 160))
         : shortPhone
-          ? Math.min(mobileW, level === 4 && introIdx === 2 ? 200 : 210)
-          : Math.min(mobileW, level === 4 && introIdx === 2 ? 280 : level === 3 ? 270 : 290);
+          ? Math.min(mobileW, level === 3 ? 188 : level === 4 && introIdx === 2 ? 200 : 210)
+          : Math.min(mobileW, level === 4 && introIdx === 2 ? 280 : level === 3 ? 234 : 290));
 
     if (level === 1) {
       title = "The red hour hand";
@@ -1492,7 +1490,7 @@ export default function ForestTimeBook() {
       const exampleSize = Math.floor(sideBySide
         ? Math.min(220, (rightW - 48 - 32) / 3, contentH - 240)
         : isDesktop
-          ? Math.min(240, (contentH - 180) / 3)
+          ? Math.min(viewportW < 1000 && viewportH > viewportW ? 185 : 240, (contentH - 180) / 3)
           : shortPhone ? 112 : Math.min(176, (viewportH - 320) / 3));
       content = (
         <>
@@ -1602,7 +1600,7 @@ export default function ForestTimeBook() {
       <div {...rootProps}>
         {styles}
         <main style={{ display: "contents" }}>
-        <div style={bookShellStyle} data-testid="intro-screen" data-level={level} data-intro-page={introIdx + 1}>
+        <div style={scrollBookStyle} data-testid="intro-screen" data-level={level} data-intro-page={introIdx + 1}>
           {header(introIdx, introPages, true)}
           {spread(!isDesktop && level === 2 && introIdx === 1
             ? <h1 data-testid="lesson-title" style={{ ...headingStyle, textAlign: "center" }}>{title}</h1>
@@ -1636,12 +1634,12 @@ export default function ForestTimeBook() {
       <div {...rootProps}>
         {styles}
         <main style={{ display: "contents" }}>
-        <div style={bookShellStyle} data-testid="end-screen" data-level={level}>
+        <div style={scrollBookStyle} data-testid="end-screen" data-level={level}>
           {spineOverlay}
           <div style={spreadGridStyle}>
-            <div data-testid="story-panel" style={{ ...leftStyle, padding: isDesktop ? "24px 24px" : "14px 14px 10px" }}>
-              <div data-testid="story-art" style={artFrameStyle}>
-                <Image src="images/bedtime.webp" alt="Barnaby reading a picture book under a patchwork quilt inside the rounded hollow of a single tree, with the green frog sitting on a root, Pip the blue bird asleep on a branch, and stars and fireflies nearby" ratio="1152/864" fit="cover" height={isDesktop ? artH : viewportH >= 800 ? undefined : 160} />
+            <div data-testid="story-panel" style={{ ...leftStyle, padding: isDesktop ? (viewportW < 1000 ? "24px 8px" : "24px 16px") : "14px 14px 10px" }}>
+              <div data-testid="story-art" style={{ ...artFrameStyle, width: spotWidth(isDesktop ? contentH - 130 : shortPhone ? 170 : 260, isDesktop ? Math.min(spotPanelWidth, 640) : bookW - 28) }}>
+                <Image src="images/bedtime-spot.webp" alt="Barnaby reading a picture book under a patchwork quilt inside the rounded hollow of a single tree, with the green frog sitting on a root, Pip the blue bird asleep on a branch, and stars and fireflies nearby" ratio="1/1" fit="contain" />
               </div>
               <div style={{ textAlign: "center" }}>
                 <h1 style={headingStyle}>{endHeading}</h1>
@@ -1743,11 +1741,25 @@ export default function ForestTimeBook() {
           {topBar}
           {(tabletTimer ? tabletTimerSpread : shortTabletTimer ? stackedTimerSpread : spread)(
             <>
-              <div data-testid="mist-reveal-frame" style={{ ...artFrameStyle, position: "relative", ...(tabletTimer ? { width: "100%" } : {}) }}>
-                <Image src={tp.art} alt={tp.alt} ratio="1152/864" fit="cover" height={tabletTimer ? undefined : shortTabletTimer ? 180 : isDesktop ? Math.min(460, Math.floor(contentH * 0.65)) : compactDone ? (shortPhone ? 88 : 140) : shortPhone ? 120 : 200} />
+              <div data-testid="mist-reveal-frame" style={{ ...artFrameStyle, position: "relative", width: spotWidth(
+                  tabletTimer ? contentH - 80
+                  : shortTabletTimer ? 180
+                  : isDesktop ? contentH - 80
+                  : compactDone ? (shortPhone ? 104 : 150)
+                  : shortPhone ? 130 : 200,
+                  tabletTimer ? bookW * 0.5 - 32
+                  : isDesktop && !shortTabletTimer ? Math.min(spotPanelWidth, 640)
+                  : bookW - 28
+                ) }}>
+                <Image src={spotSrc(tp.art)} alt={tp.alt} ratio="1/1" fit="contain" />
                 <div data-testid="mist-overlay" data-elapsed={elapsedFrac.toFixed(3)} style={{
                   position: "absolute", inset: 0,
                   background: "radial-gradient(circle at 50% 45%, rgba(246,241,229,0.88) 0%, rgba(214,224,210,0.92) 60%, rgba(30,58,52,0.55) 100%)",
+                  maskImage: "url(" + spotSrc(tp.art) + ")",
+                  WebkitMaskImage: "url(" + spotSrc(tp.art) + ")",
+                  maskSize: "100% 100%", WebkitMaskSize: "100% 100%",
+                  maskRepeat: "no-repeat", WebkitMaskRepeat: "no-repeat",
+                  maskMode: "alpha",
                   opacity: mistOpacity, transition: "opacity 0.6s linear", pointerEvents: "none",
                 }} />
                 {isCurrentDone && (
@@ -1878,13 +1890,13 @@ export default function ForestTimeBook() {
     : run.map((r) => r.sceneId + "@" + timeLabel(r.hour, r.minute)).join(",");
 
   // Level 2 and Level 4 need a little more vertical room on stacked screens.
-  const clockSize = sideBySide
+  const clockSize = Math.max(48, sideBySide
     ? practiceClock
     : level === 2
-      ? Math.min(practiceClock, isDesktop ? practiceClock - 20 : 320)
+      ? Math.min(practiceClock, isDesktop ? practiceClock - 20 : shortPhone ? 180 : 286)
       : level === 4
-        ? Math.min(practiceClock, isDesktop ? practiceClock - 40 : 320)
-        : practiceClock;
+        ? Math.min(practiceClock, isDesktop ? practiceClock - 40 : shortPhone ? 185 : 320)
+        : practiceClock);
 
   // The watch demo is offered only after a correct answer, so the answer stays final
   // and the clock that moved one hour ahead is never paired with a new answer.
@@ -1985,7 +1997,7 @@ export default function ForestTimeBook() {
     <div {...rootProps}>
       {styles}
       <main style={{ display: "contents" }}>
-      <div style={bookShellStyle} data-testid={"practice-l" + level} data-level={level}
+      <div style={scrollBookStyle} data-testid={"practice-l" + level} data-level={level}
         data-scene={q.sceneId} data-hour={q.hour} data-minute={q.minute} data-answer={correctId} data-run={allRun}>
         {topBar}
         {spread(

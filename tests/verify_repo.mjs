@@ -109,7 +109,7 @@ for (const [w, h] of viewports) {
     const cover = await measure(page);
     if (cover.scrollH > h + 1) problems.push("cover scrolls " + cover.scrollH);
     if (!cover.cardsVisible || cover.cards !== 5) problems.push("cover cards " + cover.cards + " visible=" + cover.cardsVisible);
-    if (!cover.art || cover.art.fit !== "contain" || Math.abs(cover.art.w / cover.art.h - 4 / 3) > 0.03) problems.push("cover art " + JSON.stringify(cover.art));
+    if (!cover.art || cover.art.fit !== "contain" || Math.abs(cover.art.w / cover.art.h - 1) > 0.03) problems.push("cover art " + JSON.stringify(cover.art));
     if (cover.h1 < 1 || cover.mainLandmarks < 1) problems.push("cover landmarks h1=" + cover.h1 + " main=" + cover.mainLandmarks);
     const hint = await page.locator('[data-testid="cover-hint"]').innerText().catch(() => "");
     if (!hint.includes("For ages 4–6. A grown-up reads aloud. Start with Level 1.")) problems.push("hint missing: " + hint);

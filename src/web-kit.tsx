@@ -110,9 +110,6 @@ export function Image({
   };
   if (result) {
     style.objectPosition = result.position;
-    if (result.fit === "contain") {
-      style.backgroundColor = src === "images/bedtime.webp" ? "#E2D3B5" : "#F2E0B8";
-    }
   }
   return <img ref={ref} src={src} alt={alt} style={style} decoding="async" />;
 }
