@@ -2,7 +2,7 @@
 
 ## Illustrations
 
-The six forest illustrations (`cover`, `morning`, `midday`, `afternoon`, `evening`, and `bedtime`) were generated with an AI image-generation tool for this project as textured gouache picture-book scenes. They used two supplied style reference images as the visual guide (those reference images are not included here). The generated images were checked for a consistent Barnaby and Pip and for the absence of text. The files in this repository are WebP copies of those illustrations, re-encoded to reduce file size.
+The six illustrations (cover, morning, midday, afternoon, evening, bedtime) were redrawn on 2026-12-31 as cream-paper watercolor vignettes, generated with an AI image-generation tool for this project and directed by the project's visual designer. They were checked for a consistent Barnaby and friends and for the absence of text. No third-party artwork is included in these files. The files in this repository are WebP copies.
 
 No separate illustrator credit or third-party image license is recorded in the project files.
 

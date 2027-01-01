@@ -151,6 +151,13 @@ const TIMER_PAGES: TimerPage[] = [
 ];
 
 
+function artAlt(src: string): string {
+  const scene = SCENES.find((s) => s.art === src);
+  if (scene) return scene.alt;
+  const timer = TIMER_PAGES.find((t) => t.art === src);
+  return timer ? timer.alt : "Barnaby the bear and his forest friends";
+}
+
 function sceneById(id: string): Scene {
   return SCENES.find((s) => s.id === id) ?? SCENES[0];
 }
@@ -1241,6 +1248,24 @@ export default function ForestTimeBook() {
     justifyContent: "space-between", gap: 10, backgroundColor: C.cardBg,
   };
 
+  // Tablet timer pages keep the two columns, but the illustration column is wider
+  // and its frame is 4:3, so the picture is shown at a readable size.
+  const tabletTimerSpread = (left: ReactNode, right: ReactNode) => (
+    <div style={{ position: "relative", flex: 1, minHeight: 0 }}>
+      <div aria-hidden="true" style={{
+        position: "absolute", top: 0, bottom: 0, left: "50%", width: 24,
+        transform: "translateX(-50%)", pointerEvents: "none", zIndex: 2,
+        background: isDark
+          ? "linear-gradient(90deg, rgba(30,58,52,0) 0%, rgba(30,58,52,0.28) 50%, rgba(30,58,52,0) 100%)"
+          : "linear-gradient(90deg, rgba(111,88,55,0) 0%, rgba(111,88,55,0.18) 50%, rgba(111,88,55,0) 100%)",
+      }} />
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", height: "100%", flex: 1, minHeight: 0, position: "relative" }}>
+        <div data-testid="story-panel" style={{ ...leftStyle, padding: "22px 16px" }}>{left}</div>
+        <div data-testid="main-panel" style={{ ...rightStyle, padding: "20px 12px" }}>{right}</div>
+      </div>
+    </div>
+  );
+
   const spread = (left: ReactNode, right: ReactNode) => (
     <div style={{ position: "relative", flex: 1, minHeight: 0 }}>
       {spineOverlay}
@@ -1572,7 +1597,7 @@ export default function ForestTimeBook() {
           {header(introIdx, introPages, true)}
           {spread(!isDesktop && level === 2 && introIdx === 1
             ? <h1 data-testid="lesson-title" style={{ ...headingStyle, textAlign: "center" }}>{title}</h1>
-            : storyPanel(art, "Barnaby the bear and his forest friends", "LEVEL " + level + " LESSON · " + (introIdx + 1) + " / " + introPages, title), content)}
+            : storyPanel(art, artAlt(art), "LEVEL " + level + " LESSON · " + (introIdx + 1) + " / " + introPages, title), content)}
           <div style={footerStyle}>
             {introIdx === 0
               ? <div aria-hidden="true" style={{ minWidth: 48 }} />
@@ -1684,24 +1709,29 @@ export default function ForestTimeBook() {
     const tp = timerOrder[pageIdx] ?? timerOrder[0];
     const totalSec = tp.minutes * 60;
     const elapsedFrac = Math.min(1, Math.max(0, (totalSec - remainingSec) / totalSec));
-    const mistOpacity = Math.max(0, 0.78 * (1 - elapsedFrac));
+  // Tablet widths (768-1279) keep the two columns, with a wider 4:3 illustration.
+  const tabletTimer = viewportW >= 768 && viewportW < 1280;
+  // Tablet mist stays light enough that the illustration is at least 75% visible (0.92 * 0.27 = 0.248).
+  const mistOpacity = Math.max(0, (tabletTimer ? 0.27 : 0.78) * (1 - elapsedFrac));
     const ringR = 44;
     const ringCirc = 2 * Math.PI * ringR;
     const timerDone = remainingSec === 0 || isCurrentDone;
     // Before Start, the full duration is still showing and nothing has elapsed.
     const timerNotStarted = !timerDone && !timerRunning && remainingSec === totalSec;
     const compactDone = timerDone && !isDesktop;
-    const timerSize = isDesktop ? Math.min(300, Math.floor(contentH * 0.43)) : compactDone ? (shortPhone ? 104 : 124) : shortPhone ? 136 : 170;
+    const timerSize = tabletTimer
+      ? Math.min(260, Math.floor(contentH * 0.4))
+      : isDesktop ? Math.min(300, Math.floor(contentH * 0.43)) : compactDone ? (shortPhone ? 104 : 124) : shortPhone ? 136 : 170;
     return (
       <div {...rootProps}>
         {styles}
         <main style={{ display: "contents" }}>
         <div style={bookShellStyle} data-testid="practice-l5" data-level={5} data-timer-id={tp.id}>
           {topBar}
-          {spread(
+          {(tabletTimer ? tabletTimerSpread : spread)(
             <>
-              <div data-testid="mist-reveal-frame" style={{ ...artFrameStyle, position: "relative" }}>
-                <Image src={tp.art} alt={tp.alt} ratio="1152/864" fit="cover" height={isDesktop ? Math.min(460, Math.floor(contentH * 0.65)) : compactDone ? (shortPhone ? 88 : 140) : shortPhone ? 120 : 200} />
+              <div data-testid="mist-reveal-frame" style={{ ...artFrameStyle, position: "relative", ...(tabletTimer ? { width: "100%" } : {}) }}>
+                <Image src={tp.art} alt={tp.alt} ratio="1152/864" fit="cover" height={tabletTimer ? undefined : isDesktop ? Math.min(460, Math.floor(contentH * 0.65)) : compactDone ? (shortPhone ? 88 : 140) : shortPhone ? 120 : 200} />
                 <div data-testid="mist-overlay" data-elapsed={elapsedFrac.toFixed(3)} style={{
                   position: "absolute", inset: 0,
                   background: "radial-gradient(circle at 50% 45%, rgba(246,241,229,0.88) 0%, rgba(214,224,210,0.92) 60%, rgba(30,58,52,0.55) 100%)",
@@ -1717,7 +1747,7 @@ export default function ForestTimeBook() {
                 </div>
               )}
             </>,
-            <div style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", gap: isDesktop ? 24 : compactDone ? 4 : shortPhone ? 6 : 14 }}>
+            <div style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", gap: tabletTimer ? 16 : isDesktop ? 24 : compactDone ? 4 : shortPhone ? 6 : 14 }}>
               <div>
                 <h1 style={headingStyle}>{tp.title}</h1>
                 {tp.grownUp && (
@@ -1743,7 +1773,7 @@ export default function ForestTimeBook() {
               {remainingSec === 0 && (
                 <div data-testid="timer-celebrate" style={{ padding: compactDone ? "6px 14px" : "10px 16px", borderRadius: 12, backgroundColor: C.mossFill, color: selectedInk, fontSize: isDesktop ? 20 : 16, fontWeight: 800 }}>★ Time is up! You waited so well!</div>
               )}
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: isDesktop ? 40 : 32, flexWrap: "nowrap" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: tabletTimer ? 12 : isDesktop ? 40 : 32, flexWrap: "nowrap" }}>
                 <button type="button" data-testid="timer-start-pause-btn"
                   onClick={() => {
                     if (chimeOnRef.current) unlockAudio();
@@ -1755,7 +1785,7 @@ export default function ForestTimeBook() {
                       setTimerRunning((r) => !r);
                     }
                   }}
-                  style={{ ...primaryBtn, minWidth: isDesktop ? 220 : 168, minHeight: isDesktop ? 68 : 58, borderRadius: 999, backgroundColor: timerRunning ? C.ink : C.ochreFill, color: timerRunning ? C.cardBg : C.ochreText, fontSize: isDesktop ? 22 : 18 }}>
+                  style={{ ...primaryBtn, minWidth: tabletTimer ? 168 : isDesktop ? 220 : 168, minHeight: isDesktop ? 68 : 58, borderRadius: 999, backgroundColor: timerRunning ? C.ink : C.ochreFill, color: timerRunning ? C.cardBg : C.ochreText, fontSize: isDesktop ? 22 : 18 }}>
                   {timerRunning ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
                   <span>{timerRunning ? "Pause" : "Start"}</span>
                 </button>
